@@ -1,0 +1,233 @@
+let vx, vy;
+
+let rx, ry, rlargura, raltura;
+let rx2, ry2, rlargura2, raltura2;
+
+let pontosJogador = 0;
+let pontosCPU = 0;
+
+let jogoIniciado = false;
+let jogoTerminado = false;
+
+function setup() {
+  createCanvas(600, 400);
+
+  raio = 12;
+
+  // Jogador
+  rlargura = 100;
+  raltura = 15;
+  rx = width / 2 - rlargura / 2;
+  ry = height - 35;
+
+  // CPU
+  rlargura2 = 100;
+  raltura2 = 15;
+  rx2 = width / 2 - rlargura2 / 2;
+  ry2 = 20;
+
+  resetarBola();
+}
+
+function draw() {
+  background("#37c0ff");
+
+  // Linha central
+  stroke(255, 150);
+  strokeWeight(2);
+  for (let i = 0; i < width; i += 30) {
+    line(i, height / 2, i + 15, height / 2);
+  }
+
+  noStroke();
+
+  // Placar
+  fill(255);
+  textAlign(CENTER);
+  textSize(40);
+  text(pontosJogador, width / 2 - 50, height / 2 - 20);
+  text(pontosCPU, width / 2 + 50, height / 2 - 20);
+
+  // Título
+  textSize(18);
+  text("PONG", width / 2, 25);
+
+  // Jogadores
+  fill("#ffffff");
+  rect(rx, ry, rlargura, raltura, 8);
+  rect(rx2, ry2, rlargura2, raltura2, 8);
+
+  // Bola
+  fill("#ffeb3b");
+  circle(x, y, raio * 2);
+
+  if (!jogoIniciado) {
+    telaInicio();
+    return;
+  }
+
+  if (jogoTerminado) {
+    telaFim();
+    return;
+  }
+
+  // Movimento da bola
+  x += vx;
+  y += vy;
+
+  // Movimento do jogador
+  if (keyIsDown(LEFT_ARROW)) {
+    rx -= 6;
+  }
+
+  if (keyIsDown(RIGHT_ARROW)) {
+    rx += 6;
+  }
+
+  // Impede o jogador de sair da tela
+  rx = constrain(rx, 0, width - rlargura);
+
+  // Movimento automático da CPU
+  let centroCPU = rx2 + rlargura2 / 2;
+
+  if (centroCPU < x - 5) {
+    rx2 += 3;
+  } else if (centroCPU > x + 5) {
+    rx2 -= 3;
+  }
+
+  rx2 = constrain(rx2, 0, width - rlargura2);
+
+  // Colisão com as paredes laterais
+  if (x - raio <= 0 || x + raio >= width) {
+    vx *= -1;
+  }
+
+  // Colisão com o jogador
+  if (
+    y + raio >= ry &&
+    y - raio <= ry + raltura &&
+    x >= rx &&
+    x <= rx + rlargura &&
+    vy > 0
+  ) {
+    vy *= -1;
+
+    // Muda o ângulo dependendo de onde a bola bateu
+    let centroRaquete = rx + rlargura / 2;
+    let distancia = x - centroRaquete;
+
+    vx = distancia * 0.12;
+
+    // Aumenta a velocidade
+    vy -= 0.3;
+  }
+
+  // Colisão com a CPU
+  if (
+    y - raio <= ry2 + raltura2 &&
+    y + raio >= ry2 &&
+    x >= rx2 &&
+    x <= rx2 + rlargura2 &&
+    vy < 0
+  ) {
+    vy *= -1;
+
+    let centroRaquete = rx2 + rlargura2 / 2;
+    let distancia = x - centroRaquete;
+
+    vx = distancia * 0.12;
+
+    vy += 0.3;
+  }
+
+  // Bola passou pelo jogador
+  if (y > height + raio) {
+    pontosCPU++;
+    verificarFim();
+    resetarBola();
+  }
+
+  // Bola passou pela CPU
+  if (y < -raio) {
+    pontosJogador++;
+    verificarFim();
+    resetarBola();
+  }
+}
+
+
+// ==============================
+// FUNÇÕES
+// ==============================
+
+function resetarBola() {
+  x = width / 2;
+  y = height / 2;
+
+  // Direção aleatória
+  vx = random([-3, 3]);
+  vy = random([-3, 3]);
+}
+
+
+function verificarFim() {
+  if (pontosJogador >= 5 || pontosCPU >= 5) {
+    jogoTerminado = true;
+  }
+}
+
+
+function telaInicio() {
+  fill(255);
+  textAlign(CENTER);
+
+  textSize(25);
+  text("PONG", width / 2, height / 2 - 40);
+
+  textSize(16);
+  text("Use ← e → para mover", width / 2, height / 2);
+
+  text("Pressione ESPAÇO para começar", width / 2, height / 2 + 35);
+}
+
+
+function telaFim() {
+  fill(255);
+  textAlign(CENTER);
+
+  textSize(30);
+
+  if (pontosJogador > pontosCPU) {
+    text("VOCÊ VENCEU!", width / 2, height / 2 - 30);
+  } else {
+    text("A CPU VENCEU!", width / 2, height / 2 - 30);
+  }
+
+  textSize(18);
+  text(
+    "Placar: " + pontosJogador + " x " + pontosCPU,
+    width / 2,
+    height / 2 + 10
+  );
+
+  text(
+    "Pressione ESPAÇO para jogar novamente",
+    width / 2,
+    height / 2 + 45
+  );
+}
+
+
+function keyPressed() {
+  if (key === " ") {
+    if (!jogoIniciado) {
+      jogoIniciado = true;
+    } else if (jogoTerminado) {
+      pontosJogador = 0;
+      pontosCPU = 0;
+      jogoTerminado = false;
+      resetarBola();
+    }
+  }
+}
