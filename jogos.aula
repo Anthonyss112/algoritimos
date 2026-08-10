@@ -1,0 +1,63 @@
+let x, y, vx, vy, raio;
+let bx, by, bvx, bvy, bl, ba;
+let pontos = 0;
+
+function setup() {
+  createCanvas(800, 600);
+
+  x = width / 2;
+  y = height / 2;
+  vx = random(1.4, 2.4);
+  vy = random(1.4, 2.4);
+  raio = 10;
+
+  ba = 20;
+  bl = 120;
+  bx = width / 2 - bl / 2;
+  by = 560;
+}
+
+function draw() {
+  background(220);
+
+  atualizar();
+  desenhar();
+}
+
+function atualizar() {
+  x += vx;
+  y += vy;
+
+  if (x > width - raio || x < raio) {
+    vx = -vx;
+  }
+
+  if (y > height - raio || y < raio) {
+    vy = -vy;
+  }
+
+  if (x > bx && x < bx + bl && y >= by - raio) {
+    vy = -vy;
+    pontos++;
+
+    vx = 1.5 * vx;
+    vy = 1.5 * vy;
+  }
+
+  const STEP = 5;
+
+  if (keyIsDown(LEFT_ARROW)) {
+    if (bx >= STEP) bx -= STEP;
+  } else if (keyIsDown(RIGHT_ARROW)) {
+    if (bx <= width - bl - STEP) bx += STEP;
+  }
+}
+
+function desenhar() {
+  circle(x, y, raio * 2);
+  rect(bx, by, bl, ba);
+
+  textSize(20);
+  textAlign(LEFT, TOP);
+  text(`Pontos: ${pontos}`, 20, 20);
+}
